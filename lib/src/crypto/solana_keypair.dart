@@ -2,12 +2,16 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 
+import 'package:solana_flutter_sdk/src/crypto/bip39/bip39_mnemonic.dart';
+import 'package:solana_flutter_sdk/src/crypto/slip10/slip10_ed25519.dart';
+
 /// A Solana Ed25519 keypair: a public key and its matching private key.
 ///
 /// Solana identifies every account by a 32-byte Ed25519 public key
 /// (see https://solana.com/docs/core/accounts). This class covers
-/// keypair generation, import, and message signing/verification,
-/// using [package:cryptography](https://pub.dev/packages/cryptography)'s
+/// keypair generation, import, message signing/verification, and
+/// mnemonic-based derivation, using
+/// [package:cryptography](https://pub.dev/packages/cryptography)'s
 /// [Ed25519] implementation for every operation.
 ///
 /// The private key exposed here ([privateKey]) is always the raw 32-byte
@@ -27,6 +31,10 @@ import 'package:cryptography/cryptography.dart';
 ///
 /// // Import a keypair from a Solana CLI id.json (64-byte secretKey).
 /// final imported = await SolanaKeypair.fromSecretKey(secretKeyBytes);
+///
+/// // Derive a keypair from a BIP-39 mnemonic, Solana's standard way.
+/// final mnemonic = await Bip39Mnemonic.generate();
+/// final derived = await SolanaKeypair.fromMnemonic(mnemonic);
 ///
 /// // Sign a message, then verify it against the public key alone.
 /// final signature = await keypair.sign(messageBytes);
@@ -66,6 +74,11 @@ class SolanaKeypair {
 
   /// The exact byte length of an Ed25519 signature.
   static const int _signatureLength = 64;
+
+  /// Solana's standard derivation path: BIP-44 coin type 501, account
+  /// 0, change 0. The same default `solana-keygen --derivation-path`
+  /// falls back to when no explicit path is given.
+  static const String defaultDerivationPath = "m/44'/501'/0'/0'";
 
   /// Generates a new, random Ed25519 keypair.
   ///
@@ -160,6 +173,33 @@ class SolanaKeypair {
     }
 
     return keypair;
+  }
+
+  /// Derives a keypair from a [mnemonic], following Solana's standard
+  /// hierarchical derivation convention: SLIP-0010 over Ed25519,
+  /// walking [derivationPath] from the mnemonic's BIP-39 seed.
+  ///
+  /// [derivationPath] defaults to [defaultDerivationPath]
+  /// (`m/44'/501'/0'/0'`), the same default `solana-keygen` falls
+  /// back to when `--derivation-path` is given with no value. Every
+  /// component of the path must be hardened; see
+  /// [Slip10Ed25519.derivePath] for the full rule and accepted
+  /// notation.
+  ///
+  /// [passphrase] is the mnemonic's own optional BIP-39 passphrase
+  /// (the "25th word"), forwarded to [Bip39Mnemonic.toSeed]; it is
+  /// unrelated to the derivation path itself.
+  ///
+  /// Throws [ArgumentError] if [derivationPath] is malformed, or if
+  /// [passphrase] is non-ASCII (see [Bip39Mnemonic.toSeed]).
+  static Future<SolanaKeypair> fromMnemonic(
+    Bip39Mnemonic mnemonic, {
+    String derivationPath = defaultDerivationPath,
+    String passphrase = '',
+  }) async {
+    final seed = await mnemonic.toSeed(passphrase: passphrase);
+    final derivedSeed = await Slip10Ed25519.derivePath(seed, derivationPath);
+    return fromSeed(derivedSeed);
   }
 
   /// Signs [message] with this keypair's private key, producing a

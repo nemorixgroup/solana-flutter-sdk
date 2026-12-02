@@ -55,7 +55,7 @@ Cada decisión de implementación detrás de este SDK, incluyendo la elección d
 ```yaml
 # pubspec.yaml
 dependencies:
-  solana_flutter_sdk: ^0.0.5-dev
+  solana_flutter_sdk: ^0.0.6-dev
 ```
 
 ```bash
@@ -127,6 +127,26 @@ final restored = await Bip39Mnemonic.fromPhrase(savedPhrase);
 // Deriva el seed BIP-39 de 64 bytes (opcionalmente con passphrase).
 final seed = await restored.toSeed();
 final seedWithPassphrase = await restored.toSeed(passphrase: 'mi-passphrase');
+```
+
+### Derivación SLIP-0010 (v0.0.6-dev)
+
+Deriva un keypair real de Solana directamente desde un mnemónico, siguiendo la convención estándar de derivación de Solana.
+
+```dart
+import 'package:solana_flutter_sdk/src/crypto/bip39/bip39_mnemonic.dart';
+import 'package:solana_flutter_sdk/src/crypto/solana_keypair.dart';
+
+final mnemonic = await Bip39Mnemonic.generate();
+
+// Usa el path por defecto de Solana, m/44'/501'/0'/0'.
+final keypair = await SolanaKeypair.fromMnemonic(mnemonic);
+
+// Una cuenta distinta desde el mismo mnemónico.
+final secondAccount = await SolanaKeypair.fromMnemonic(
+  mnemonic,
+  derivationPath: "m/44'/501'/1'/0'",
+);
 ```
 
 ## Contribuciones

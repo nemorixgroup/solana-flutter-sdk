@@ -56,7 +56,7 @@ documented in [docs-sdk/](https://github.com/nemorixgroup/Solana-Knowledge-Base/
 ```yaml
 # pubspec.yaml
 dependencies:
-  solana_flutter_sdk: ^0.0.5-dev
+  solana_flutter_sdk: ^0.0.6-dev
 ```
 
 ```bash
@@ -127,6 +127,26 @@ final restored = await Bip39Mnemonic.fromPhrase(savedPhrase);
 // Derive the 64-byte BIP-39 seed (optionally with a passphrase).
 final seed = await restored.toSeed();
 final seedWithPassphrase = await restored.toSeed(passphrase: 'my-passphrase');
+```
+
+### SLIP-0010 Derivation (v0.0.6-dev)
+
+Derive a real Solana keypair directly from a mnemonic, following Solana's standard derivation convention.
+
+```dart
+import 'package:solana_flutter_sdk/src/crypto/bip39/bip39_mnemonic.dart';
+import 'package:solana_flutter_sdk/src/crypto/solana_keypair.dart';
+
+final mnemonic = await Bip39Mnemonic.generate();
+
+// Uses Solana's default path, m/44'/501'/0'/0'.
+final keypair = await SolanaKeypair.fromMnemonic(mnemonic);
+
+// A different account from the same mnemonic.
+final secondAccount = await SolanaKeypair.fromMnemonic(
+  mnemonic,
+  derivationPath: "m/44'/501'/1'/0'",
+);
 ```
 
 ## Contributing

@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.0.6-dev
+
+### Added
+- `Slip10Ed25519` class for SLIP-0010 hierarchical key derivation over Ed25519 (hardened-only), with a path parser supporting strings like `m/44'/501'/0'/0'`.
+- `SolanaKeypair.fromMnemonic()` factory: derives a real keypair directly from a `Bip39Mnemonic`, following Solana's standard derivation convention (BIP-44 coin type 501).
+- `SolanaKeypair.defaultDerivationPath` constant (`m/44'/501'/0'/0'`), matching `solana-keygen`'s own default.
+
+### Status
+Phase 1 (Cryptographic Fundamentals) in progress. Completed so far: Ed25519 keypair generation, import (`fromSeed` / `fromSecretKey`), signing and signature verification, BIP-39 mnemonic support, and SLIP-0010 hierarchical derivation (mnemonic to keypair).  
+Not ready for production use.  
+Next: Error handling consolidation (`0.0.7-dev`).
+
 ## 0.0.5-dev
 
 ### Added
