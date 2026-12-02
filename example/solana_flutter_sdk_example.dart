@@ -31,6 +31,7 @@ import 'phase1/bip39_mnemonic_example.dart';
 import 'phase1/keypair_generation_example.dart';
 import 'phase1/keypair_import_example.dart';
 import 'phase1/keypair_signing_example.dart';
+import 'phase1/slip10_derivation_example.dart';
 
 Future<void> main() async {
   print('--- 0.0.1-dev: Initial repository scaffold ---');
@@ -47,4 +48,7 @@ Future<void> main() async {
   print('\n--- 0.0.5-dev: BIP-39 mnemonic (generate / fromPhrase / '
       'toSeed) ---');
   await bip39MnemonicExample();
+
+  print('\n-- 0.0.6-dev: SLIP-0010 derivation (derivePath / fromMnemonic) --');
+  await slip10DerivationExample();
 }
